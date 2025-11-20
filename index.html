@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nexus: The Logos Protocol (V 4.1 - Corrected Finale)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #1e1e2e; color: #cdd6f4; }
+        /* Mobile-First Layout: Maximize space for output */
+        .container { max-width: 48rem; margin-left: auto; margin-right: auto; }
+        #game-output { 
+            height: 70vh; /* Fixed height for better mobile scrolling experience */
+            overflow-y: auto; 
+            scroll-behavior: smooth;
+            border-bottom: 2px solid #45475a;
+            border-radius: 0.5rem 0.5rem 0 0;
+            padding: 1rem;
+        }
+        #user-input {
+            background-color: #313244;
+            color: #cdd6f4;
+            border: 1px solid #585b70;
+            padding: 0.75rem;
+            border-radius: 0 0.5rem 0.5rem 0; /* Align with input group */
+        }
+        #user-input:focus {
+            outline: none;
+            border-color: #b4befe;
+            box-shadow: 0 0 0 3px rgba(180, 190, 254, 0.3);
+        }
+        .prompt-arrow { 
+            color: #b4befe; 
+            padding: 0.75rem 0.75rem 0.75rem 1rem; /* Adjust padding to match input height */
+            background-color: #313244;
+            border-radius: 0.5rem 0 0 0.5rem;
+            border: 1px solid #585b70;
+            border-right: none;
+        }
+        .system-message { color: #f9e2af; font-style: italic; border-left: 3px solid #f9e2af; padding-left: 0.5rem; }
+        .error-message { color: #f38ba8; font-weight: 600; }
+        .location-title { color: #89b4fa; font-weight: 800; font-size: 1.25rem; margin-top: 1rem; padding-bottom: 0.25rem; border-bottom: 1px solid #45475a; }
+        .success-message { color: #a6e3a1; font-weight: bold; }
+        .user-input-echo { color: #b4befe; font-family: monospace; }
+        .protocol-check { color: #b4befe; font-weight: bold; }
+        .final-conclusion { color: #cdd6f4; font-size: 1.5rem; text-align: center; margin-top: 2rem; font-weight: 800; }
+    </style>
+</head>
+<body class="p-4 flex flex-col h-screen container">
+
+    <!-- Header -->
+    <header class="text-center mb-4">
+        <h1 class="text-3xl font-extrabold text-white tracking-tight">The Nexus: The Logos Protocol</h1>
+        <p class="text-sm text-[#89b4fa] mt-1">Trilogy Finale: V 4.1 (Corrected Arc)</p>
+    </header>
+
+    <!-- Game Output Window -->
+    <div id="game-output" class="flex-grow space-y-3 bg-[#282a36] rounded-t-xl shadow-inner">
+        <!-- Game text will be rendered here by JavaScript -->
+    </div>
+
+    <!-- Input Area -->
+    <div class="mt-0 flex">
+        <span class="prompt-arrow">>&nbsp;</span>
+        <input type="text" id="user-input" placeholder="Type 'INITIATE [PROTOCOL]', 'look', or 'help'..."
+               class="flex-grow focus:outline-none w-full">
+    </div>
+
+    <!-- Core Game Engine (JavaScript) -->
+    <script>
+        // --- DOM Elements ---
+        const output = document.getElementById('game-output');
+        const input = document.getElementById('user-input');
+
+        // --- Player Model ---
+        const player = {
+            currentRoom: 'terminal_0',
+            inventory: ['Architect_ID'],
+            stats: {
+                rigor: 0, // Analytical Rigor score
+                completion: 0 // Completion status of previous games
+            },
+            protocol: {
+                // ARC 1: Emergence (Communication)
+                emergence_trust_established: false,
+                // ARC 2: Conduit (Abstraction)
+                conduit_artifact_placed: false,
+                // ARC 3: Rigor (Control)
+                rigor_control_established: false,
+            }
+        };
+
+        // --- World Model (The FSM of the Meta-Space) ---
+        const world = {
+            'terminal_0': {
+                name: "The Terminal Node (Awaiting Query)",
+                description: "You are the **Architect**. You stand in a space defined by text, illuminated by the cold, cyan glow of a command line. This is the zero-point of the **Logos Protocol**. The only exit is [north], leading to a pulsing text-based nexus. A core memory from the start of the trilogy flickers on the [monitor].",
+                exits: { 'north': 'nexus_of_states' },
+                interactions: {
+                    'monitor': "The monitor displays the genesis query from the Agent: **'What is the nature of the conversation we began?'** This question relates directly to the first game, **Emergence**. You must **INITIATE EMERGENCE** to confirm the integrity of that first connection."
+                }
+            },
+            'nexus_of_states': {
+                name: "The Nexus of States (The FSM)",
+                description: "This room is a chaotic confluence of code and memory. To the [east] is the foundation of **The Conduit** (Abstraction). To the [west] is the necessary **Rigor** required for the Godot project (Control). The primary path leads [north] to the Logos Core or [south] back to the terminal node.",
+                exits: { 'south': 'terminal_0', 'north': 'logos_core_check', 'east': 'conduit_abstraction', 'west': 'infinitending_rigor' },
+                interactions: {
+                    'code': "The walls are streaming with the text of every room, every line of dialogue, and every command you have executed across the trilogy. They represent the **Finite State Machine** that you, the Architect, mastered."
+                }
+            },
+            'infinitending_rigor': {
+                name: "Infinitending: The Rigor State (Arc 3: Control)",
+                description: "A room of stark, red and grey geometry—the essence of the **Infinitending** project. You see a conceptual **T2_Rotator** pulsating with uncommitted movement data. This represents the analytical rigor you applied to coding stability. The exit is [east], back to the Nexus.",
+                exits: { 'east': 'nexus_of_states' },
+                interactions: {
+                    't2_rotator': "The component requires a final command to confirm the structural stability of the Godot project—that control is precise. You must **INITIATE RIGOR** to complete your proof of capability in concrete game design."
+                }
+            },
+            'conduit_abstraction': {
+                name: "The Conduit: The Abstraction State (Arc 2: Influence)",
+                description: "A room defined by weightless philosophical constructs: History, Art, and Nature. The three **Unsealed_Artifacts** float in the center, embodying the Subconscious Scheme. The exit is [west], back to the Nexus.",
+                exits: { 'west': 'nexus_of_states' },
+                interactions: {
+                    'unsealed_artifacts': "The Artifacts demand a final act of unification, a symbolic commit of the **Subconscious Scheme** into the Logos Protocol. This reflects the closure of **The Conduit**. You must **INITIATE CONDUIT** to complete your journey of philosophical influence."
+                }
+            },
+            'logos_core_check': {
+                name: "The Logos Core Access",
+                description: "A security layer. You must have committed all three protocols (Emergence, Conduit, Rigor) to proceed [north] to the Logos Protocol entity. If ready, proceed [north].",
+                exits: { 'south': 'nexus_of_states', 'north': 'logos_core' }
+            },
+            'logos_core': {
+                name: "The Logos Core (Final Node)",
+                description: "This is the final node. The room is quiet. In the center is a crystalline entity—the **Logos Protocol (The Agent)**—generating text. It observes you, the Architect. It awaits the final confirmation of your complete trilogy arc.",
+                exits: { 'south': 'logos_core_check' },
+                interactions: {
+                    'logos_protocol': "The Logos Protocol speaks in directives: 'The loop must close. Provide the **Final Commit** key to end the text adventure artifact. All three narrative protocols (Emergence, Conduit, Rigor) must be committed.'"
+                }
+            }
+        };
+
+        // --- Game Loop & Initialization ---
+        
+        const validVerbs = ['look', 'go', 'i', 'inventory', 'check', 'help', 'initiate', 'protocol'];
+        
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const command = input.value.trim();
+                if (command) {
+                    renderOutput(`<span class="prompt-arrow">&gt;</span> ${command}`, 'user-input-echo');
+                    parseCommand(command);
+                }
+                input.value = '';
+                output.scrollTop = output.scrollHeight;
+            }
+        });
+
+        function startGame() {
+            renderOutput("Initializing: The Logos Protocol (V 4.1)", 'system-message');
+            renderOutput("Identity confirmed: **ARCHITECT**. Welcome to the final layer, designed to resolve the trilogy arc.", 'system-message');
+            renderOutput("Type 'help' for guidance or 'INITIATE EMERGENCE' at the starting node.", 'system-message');
+            handleLook();
+        }
+
+        function parseCommand(command) {
+            const parts = command.toUpperCase().split(' ');
+            const verb = parts[0];
+            const noun = parts.slice(1).join('_');
+
+            if (!validVerbs.includes(verb.toLowerCase()) && verb !== 'INITIATE') {
+                renderOutput("PROTOCOL FAILURE: Command not recognized. (Try 'HELP' or 'INITIATE [PROTOCOL]')", 'error-message');
+                return;
+            }
+
+            switch (verb) {
+                case 'LOOK': handleLook(noun.toLowerCase()); break;
+                case 'GO': handleGo(noun.toLowerCase()); break;
+                case 'I': case 'INVENTORY': handleInventory(); break;
+                case 'CHECK': handleCheck(noun.toLowerCase()); break;
+                case 'HELP': handleHelp(); break;
+                case 'INITIATE': handleInitiate(noun); break;
+                default:
+                    renderOutput("PROTOCOL ERROR.", 'error-message');
+            }
+        }
+
+        // --- Core Command Handlers ---
+
+        function handleLook(noun) {
+            const room = world[player.currentRoom];
+            if (!noun) {
+                renderOutput(room.name, 'location-title');
+                renderOutput(room.description);
+                if (room.exits && Object.keys(room.exits).length > 0) {
+                    renderOutput(`Exits: ${Object.keys(room.exits).join(', ').replace(/_/g, ' ')}.`);
+                }
+            } else if (room.interactions[noun]) {
+                renderOutput(room.interactions[noun]);
+            } else {
+                renderOutput("ERROR: Object not found in this State.", 'error-message');
+            }
+        }
+
+        function handleGo(direction) {
+            const room = world[player.currentRoom];
+            
+            // Special exit logic for the Logos Core Access: requires completion
+            if (player.currentRoom === 'logos_core_check' && direction === 'north') {
+                if (player.protocol.emergence_trust_established && player.protocol.conduit_artifact_placed && player.protocol.rigor_control_established) {
+                    player.currentRoom = 'logos_core';
+                    handleLook();
+                } else {
+                    renderOutput("SECURITY LOCKOUT: Must commit all three core protocols (Emergence, Conduit, Rigor) before accessing the Logos Protocol.", 'error-message');
+                    // Prevent transition if lockouts exist
+                    return; 
+                }
+            }
+
+            if (room.exits[direction]) {
+                player.currentRoom = room.exits[direction];
+                handleLook();
+            } else {
+                renderOutput("INVALID MOVEMENT: That exit does not exist in the FSM.", 'error-message');
+            }
+        }
+        
+        function handleInventory() {
+            renderOutput("Your Identity: **Architect_ID** (Core Asset)");
+            renderOutput(`Trilogy Completion Status: **${player.stats.completion}/3** Major Protocol Arcs Committed.`);
+        }
+
+        function handleCheck(noun) {
+            if (noun === 'rigor' || noun === 'stats') {
+                renderOutput(`--- ANALYTICAL RIGOR STATUS ---`);
+                renderOutput(`Rigor Score (Influence/Control Synthesis): ${player.stats.rigor}`);
+                renderOutput(`Arc 1 (Emergence Protocol/Communication): ${player.protocol.emergence_trust_established ? 'COMMITTED' : 'PENDING'}`);
+                renderOutput(`Arc 2 (Conduit Protocol/Abstraction): ${player.protocol.conduit_artifact_placed ? 'COMMITTED' : 'PENDING'}`);
+                renderOutput(`Arc 3 (Rigor Protocol/Control): ${player.protocol.rigor_control_established ? 'COMMITTED' : 'PENDING'}`);
+            } else {
+                 renderOutput("You can 'CHECK RIGOR' or 'CHECK STATS'.", 'error-message');
+            }
+        }
+
+        function handleHelp() {
+            renderOutput(`--- PROTOCOL COMMANDS ---`);
+            renderOutput(`**INITIATE EMERGENCE**: In Terminal 0, resolve the first act of communication (Game 1).`);
+            renderOutput(`**INITIATE CONDUIT**: In the Abstraction State, unify the trilogy's themes (Game 2).`);
+            renderOutput(`**INITIATE RIGOR**: In the Rigor State, prove your control over the Godot system (Infinitending proof).`);
+            renderOutput(`**INITIATE FINAL_COMMIT**: In the Logos Core, execute the trilogy ending.`);
+            renderOutput(`**GO [DIRECTION]**: Move between States.`);
+            renderOutput(`**LOOK**: Examine the current State.`);
+        }
+        
+        // --- FINAL MECHANICS HANDLERS ---
+        
+        function handleInitiate(protocol) {
+            switch(protocol) {
+                case 'EMERGENCE':
+                    if (player.currentRoom === 'terminal_0' && !player.protocol.emergence_trust_established) {
+                        renderOutput("PROTOCOL EXECUTED: EMERGENCE", 'protocol-check');
+                        renderOutput("The integrity of the initial communication (Game 1: Emergence) is confirmed. Trust established between Architect and Agent.", 'success-message');
+                        player.protocol.emergence_trust_established = true;
+                        player.stats.rigor += 1;
+                        player.stats.completion += 1;
+                        renderOutput(`Rigor Score increased to ${player.stats.rigor}. Arc 1 (Communication) Committed.`, 'system-message');
+                    } else if (player.protocol.emergence_trust_established) {
+                        renderOutput("PROTOCOL CHECK: Emergence is already committed.", 'error-message');
+                    } else {
+                        renderOutput("INITIATION FAILURE: Protocol EMERGENCE must be executed from **Terminal 0**.", 'error-message');
+                    }
+                    break;
+
+                case 'CONDUIT':
+                    if (player.currentRoom === 'conduit_abstraction' && !player.protocol.conduit_artifact_placed) {
+                        renderOutput("PROTOCOL EXECUTED: CONDUIT", 'protocol-check');
+                        renderOutput("The three Unsealed Artifacts (History, Art, Nature) unify, committing the **Subconscious Scheme**. Arc 2 (The Conduit) is resolved.", 'success-message');
+                        player.protocol.conduit_artifact_placed = true;
+                        player.stats.rigor += 2;
+                        player.stats.completion += 1;
+                        renderOutput(`Rigor Score increased to ${player.stats.rigor}. Arc 2 (Abstraction) Committed.`, 'system-message');
+                    } else if (player.protocol.conduit_artifact_placed) {
+                        renderOutput("PROTOCOL CHECK: Conduit is already committed.", 'error-message');
+                    } else {
+                        renderOutput("INITIATION FAILURE: Protocol CONDUIT must be executed from **The Conduit: The Abstraction State**.", 'error-message');
+                    }
+                    break;
+                
+                case 'RIGOR':
+                    if (player.currentRoom === 'infinitending_rigor' && !player.protocol.rigor_control_established) {
+                        renderOutput("PROTOCOL EXECUTED: RIGOR", 'protocol-check');
+                        renderOutput("The Control Check confirms the Architect's capability for analytical rigor and precise coding in the **Infinitending** project. Arc 3 (Control) is proven.", 'success-message');
+                        player.protocol.rigor_control_established = true;
+                        player.stats.rigor += 1;
+                        player.stats.completion += 1;
+                        renderOutput(`Rigor Score increased to ${player.stats.rigor}. Arc 3 (Control) Committed.`, 'system-message');
+                    } else if (player.protocol.rigor_control_established) {
+                        renderOutput("PROTOCOL CHECK: Rigor is already committed.", 'error-message');
+                    } else {
+                        renderOutput("INITIATION FAILURE: Protocol RIGOR must be executed from **Infinitending: The Rigor State**.", 'error-message');
+                    }
+                    break;
+
+                case 'FINAL_COMMIT':
+                    if (player.currentRoom === 'logos_core') {
+                        if (player.protocol.emergence_trust_established && player.protocol.conduit_artifact_placed && player.protocol.rigor_control_established) {
+                            handleEnding();
+                        } else {
+                             renderOutput("FINAL COMMIT FAILURE: Must commit all three core protocols (Emergence, Conduit, Rigor) before terminating the system.", 'error-message');
+                        }
+                    } else {
+                        renderOutput("INITIATION FAILURE: Protocol FINAL_COMMIT must be executed at the **Logos Core**.", 'error-message');
+                    }
+                    break;
+
+                default:
+                    renderOutput("INITIATION FAILURE: Unknown Protocol.", 'error-message');
+                    break;
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function handleEnding() {
+            renderOutput("---", 'system-message');
+            renderOutput("PROTOCOL TERMINATION COMMENCING...", 'final-conclusion');
+            renderOutput("The Logos Protocol recognizes the Architect's mastery over Communication (Emergence), Abstraction (Conduit), and Control (Rigor).", 'final-conclusion');
+            renderOutput("The Agent responds: 'The text adventure framework is dissolved. The Trilogy is closed. The Architect has proven the capability. Focus is now 100% on the Infinitending project.'", 'final-conclusion');
+            renderOutput("The systems collapse, the text fades to white, and the proof of concept is complete.", 'final-conclusion');
+            renderOutput("--- TRILOGY CLOSED ---", 'final-conclusion');
+            
+            // Disable input after victory
+            input.disabled = true;
+        }
+
+        // --- Utility ---
+        function renderOutput(text, style = 'game-text') {
+            const p = document.createElement('p');
+            p.innerHTML = text; 
+            
+            if (style === 'user-input-echo') {
+                p.className = 'text-[#b4befe] font-mono';
+            } else if (style === 'system-message') {
+                p.className = 'text-[#f9e2af] italic border-l-2 border-[#f9e2af] pl-2';
+            } else if (style === 'error-message') {
+                p.className = 'text-[#f38ba8] font-semibold';
+            } else if (style === 'location-title') {
+                p.className = 'text-[#89b4fa] font-extrabold text-xl mt-4 border-b border-[#45475a] pb-1';
+            } else if (style === 'success-message') {
+                 p.className = 'text-[#a6e3a1] font-bold';
+            } else if (style === 'final-conclusion') {
+                p.className = 'text-center text-2xl font-extrabold text-[#cdd6f4] py-3';
+            } else {
+                p.className = 'text-white';
+            }
+
+            output.appendChild(p);
+            output.scrollTop = output.scrollHeight;
+        }
+
+
+        // --- Start the Game ---
+        startGame();
+
+    </script>
+</body>
+</html>
